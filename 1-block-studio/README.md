@@ -2,6 +2,16 @@
 
 **Photograph a product label. Get back every piece of printed information as a clean, labelled, reviewable block, entirely on your own machine.**
 
+### ▶ [Try the live demo](https://prit00001.github.io/product_block_pipeline/)
+
+[**3D machine**](https://prit00001.github.io/product_block_pipeline/) · [**Level 2: the whole app in 3D**](https://prit00001.github.io/product_block_pipeline/#level2) · [**Change a label and run the code**](https://prit00001.github.io/product_block_pipeline/#try) · [**Watch the video**](https://prit00001.github.io/product_block_pipeline/#video) · [**Run it locally**](#quick-start)
+
+[![The working model sorting a real supplement label into blocks](https://prit00001.github.io/product_block_pipeline/media/poster.jpg)](https://prit00001.github.io/product_block_pipeline/)
+
+*A 3D machine that replays the real decisions this code makes on real labels. Click the picture to open it.*
+
+---
+
 Block Studio turns raw photos of supplement bottles, pouches, cartons and tubes into structured annotations: *Product name*, *Ingredients*, *Composition table*, *Warnings*, *Directions*, *Allergens*, *Barcode* and 24 more. It straightens bent and tilted labels, reads small print that off-the-shelf OCR misses, splits photos of several product faces into separate panels, groups the text the way a human would, lets a reviewer fix anything in the browser, **learns from every fix**, and exports one JSON per image.
 
 No cloud. No API keys. No GPU. Every model runs on CPU through ONNX Runtime.
@@ -18,7 +28,42 @@ No cloud. No API keys. No GPU. Every model runs on CPU through ONNX Runtime.
 
 ---
 
-## Contents
+## Quick start
+
+With Python 3.12:
+
+```sh
+git clone https://github.com/Prit00001/product_block_pipeline.git
+cd product_block_pipeline
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m uvicorn app:app --host 127.0.0.1 --port 3000
+```
+
+Open http://localhost:3000, choose **OCR + layout rules (faster)** and upload a label. For the reading quality in the table above, also add the [English reader and the curved-label model](#local-setup).
+
+---
+
+## The live demo
+
+The [demo site](https://prit00001.github.io/product_block_pipeline/) needs no install. It runs in the browser.
+
+- **Step through a run.** Each tool on the machine is one function. It picks up only the lines that function claimed.
+- **Switch to [level 2](https://prit00001.github.io/product_block_pipeline/#level2)** to follow one photo through all eight stages, from upload to JSON. Orange marks the route that label took.
+- **Click any part** to see what it did and the Python behind it.
+- **Change the input.** Edit or remove a line of print and run the code again. On the SiS Hydro label, correct the misread `DIREcTI0NS` and a *Directions* block appears.
+
+| Runs live in the browser | Recorded from a real run |
+|---|---|
+| Face splitting, ingredient, table and section rules, grouping, naming, saved corrections | Text reading, region detection, and the turn and flatten scores |
+
+The recorded parts come from neural networks too large for a web page, so the demo has three fixed labels. To use your own photos, run Block Studio locally.
+
+---
+
+<details>
+<summary><b>Contents</b></summary>
 
 1. [What it does](#what-it-does)
 2. [The pipeline at a glance (level 1)](#the-pipeline-at-a-glance-level-1)
@@ -38,6 +83,8 @@ No cloud. No API keys. No GPU. Every model runs on CPU through ONNX Runtime.
 16. [Repository map](#repository-map)
 17. [Measuring and testing](#measuring-and-testing)
 18. [Known limits](#known-limits)
+
+</details>
 
 ---
 
@@ -83,7 +130,10 @@ flowchart LR
 
 ## The pipeline in detail (level 2)
 
-Every box below is a real function; file names are in the headings.
+Every box below is a real function; file names are in the headings. To watch them work on a real label, open [level 2 in 3D](https://prit00001.github.io/product_block_pipeline/#level2).
+
+<details>
+<summary><b>Show the full function-by-function diagram</b></summary>
 
 ```mermaid
 flowchart TB
@@ -156,6 +206,8 @@ flowchart TB
     S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7 --> S8
     V3 -. "spreads to similar labels" .-> D5
 ```
+
+</details>
 
 ### What is stored
 
@@ -594,6 +646,8 @@ Every request carries the workspace key in `X-Block-Workspace`. `/export-all` do
 | `docs/PIPELINE.md` | Stage-by-stage technical write-up |
 | `docs/benchmark/` | Reproducible OCR comparison scripts and results |
 | `test_*.py` | Unit tests |
+| `demo/` | The 3D models, their code and the GLB files. To run it: `python -m http.server -d demo` |
+| [`gh-pages` branch](https://github.com/Prit00001/product_block_pipeline/tree/gh-pages) | The live demo site |
 
 ---
 
